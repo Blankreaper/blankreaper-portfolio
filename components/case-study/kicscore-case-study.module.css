@@ -1,0 +1,95 @@
+.page {
+  --kicscore-black: #000;
+  --kicscore-green: #077e58;
+  width: 100%;
+  margin: 0;
+  background: var(--kicscore-black);
+}
+
+.canvas {
+  width: min(100%, 1200px);
+  margin-inline: auto;
+  background: var(--kicscore-black);
+  overflow: hidden;
+}
+
+.slice {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+  scroll-margin-top: 24px;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hotspot {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 14px;
+  outline: none;
+}
+
+.hotspot:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/*
+  Invisible links sit exactly over the three green buttons shown in the source artwork.
+  Percentages make the hit areas scale with the image.
+*/
+.brandHotspot {
+  left: 3.55%;
+  top: 51.0%;
+  width: 18.9%;
+  height: 10.0%;
+}
+
+.identityHotspot {
+  left: 23.65%;
+  top: 51.0%;
+  width: 18.9%;
+  height: 10.0%;
+}
+
+.thumbnailHotspot {
+  left: 43.75%;
+  top: 51.0%;
+  width: 20.2%;
+  height: 10.0%;
+}
+
+.srOnly {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@media (max-width: 640px) {
+  .slice {
+    scroll-margin-top: 12px;
+  }
+}

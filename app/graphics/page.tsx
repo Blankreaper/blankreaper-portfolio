@@ -1,0 +1,128 @@
+import { graphicsAssets } from "../../lib/project-assets";
+import Link from "next/link";
+import ThemeSync from "../theme-sync";
+import Cursor from "../cursor";
+import SideNav from "../side-nav";
+
+// KICSCORE_IMAGE_PATCH_V2
+const projects = [
+  {
+    id: "kicscore",
+    number: "PROJECT 01",
+    name: "KICSCORE",
+    category: "Visual Identity & Content Design",
+  },
+  {
+    id: "fastgo-travel",
+    number: "PROJECT 02",
+    name: "FastGo Travel",
+    category: "Promotional Design & Marketing Visuals",
+  },
+  {
+    id: "landguru",
+    number: "PROJECT 03",
+    name: "LandGuru",
+    category: "Promotional Design & Marketing Visuals",
+  },
+];
+
+const fillImageStyle = {
+  position: "absolute" as const,
+  inset: 0,
+  width: "100%",
+  height: "100%",
+  objectFit: "cover" as const,
+  display: "block",
+};
+
+export default function GraphicsPage() {
+  const assets = graphicsAssets();
+  return (
+    <main className="portfolio-page">
+      <ThemeSync />
+      <Cursor />
+      <SideNav />
+
+      <Link className="return-button" href="/">← RETURN</Link>
+
+      <header className="page-heading">
+        <p className="eyebrow">Works / 02</p>
+        <h1>GRAPHICS DESIGN</h1>
+      </header>
+
+      <section
+        className="project-list project-list-rich"
+        aria-label="Graphics design projects"
+      >
+        {projects.map((project) => (
+          <article
+            className="project-row project-row-rich graphics-row"
+            key={project.id}
+          >
+            <div
+              className="project-thumb project-thumb-main"
+              style={
+                assets[project.id]?.cover
+                  ? { position: "relative", overflow: "hidden" }
+                  : undefined
+              }
+            >
+              {assets[project.id]?.cover ? (
+                <img
+                  src={assets[project.id].cover!}
+                  alt={`${project.name} project cover`}
+                  style={fillImageStyle}
+                />
+              ) : (
+                <span>{project.number}</span>
+              )}
+            </div>
+
+            <div className="project-info">
+              <h2>{project.name}</h2>
+              <p>{project.category}</p>
+            </div>
+
+            <div
+              className="project-previews"
+              aria-label={`${project.name} preview images`}
+            >
+              {assets[project.id] ? (
+                assets[project.id].previews.map((src, index) => src ? (
+                  <div
+                    className="project-preview"
+                    key={src}
+                    style={{ position: "relative", overflow: "hidden" }}
+                  >
+                    <img
+                      src={src}
+                      alt={`${project.name} preview ${index + 1}`}
+                      style={fillImageStyle}
+                    />
+                  </div>
+                ) : <div className="project-preview" key={index}>0{index + 1}</div>)
+              ) : (
+                <>
+                  <div className="project-preview">01</div>
+                  <div className="project-preview">02</div>
+                  <div className="project-preview">03</div>
+                </>
+              )}
+            </div>
+
+            <div className="project-actions">
+              <Link
+                className="small-button"
+                href={`/case-study/graphics/${project.id}`}
+              >
+                CASE STUDY
+              </Link>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <div className="enjoy-note">ENJOY&nbsp; 2x</div>
+    </main>
+  );
+}
