@@ -1,27 +1,42 @@
-# Blankreaper Portfolio
+# Blankreaper — Portfolio
 
-A compact Next.js starter based on the approved wireframe:
-- Full-screen "Blankreaper" splash screen
-- Compact hero
-- Contact button aligned with Nazmul Shihab
-- Fixed right sidebar beginning at the designer-title row
-- UI/UX and Graphics Design work cards
-- Cursor-follow interaction with project preview text
-- Light/dark theme toggle
+The personal portfolio of **Nazmul Shihab**, also known as **Blankreaper** — UI/UX & Graphics Designer.
 
-## Run
+A digital space showcasing selected works in interface design, user experience, visual identity and creative design, built around a philosophy of simplicity, precision and purposeful interaction.
 
-```bash
-npm install
-npm run dev
-```
+## Selected Works
 
-Open the local URL shown by Next.js.
+### UI/UX Design
 
-## Next build steps
+- **Transcend** — Real-Life Leveling System UI/UX Design
+- **kirk** — Social Media App UI/UX Design
+- **tootsy** — Footwear E-Commerce UI/UX Design
 
-1. Replace the placeholder work sections with real project listings.
-2. Add individual case-study routes.
-3. Replace placeholder social links.
-4. Add real project images in `/public`.
-5. Tune typography/spacing against the final visual reference.
+### Graphics Design
+
+- **KICSCORE** — Visual Identity & Content Design
+- **FastGo Travel** — Promotional Design & Marketing Visuals
+- **LandGuru** — Promotional Design & Marketing Visuals
+
+## Experience
+
+- Responsive layouts across desktop, tablet and mobile
+- Light and dark appearance modes
+- Interactive project previews
+- Dedicated project case studies
+- Seamless animations and page transitions
+- Custom navigation and cursor interactions
+
+## Built With
+
+Next.js · React · TypeScript · CSS
+
+## Connect
+
+[GitHub](https://github.com/Blankreaper) · [LinkedIn](https://www.linkedin.com/in/blankreaper) · [Behance](https://www.behance.net/blankreaper) · [Dribbble](https://dribbble.com/blankreaper)
+
+**Email:** [nshihabx@gmail.com](mailto:nshihabx@gmail.com)
+
+---
+
+© 2026 Nazmul Shihab — Blankreaper. All rights reserved.
