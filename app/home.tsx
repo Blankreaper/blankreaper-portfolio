@@ -3,6 +3,9 @@
 import { useContactLink } from "../lib/use-contact-link";
 
 import Link from "next/link";
+import Cursor from "./cursor";
+import Image from "next/image";
+import CustomScrollbar from "./custom-scrollbar";
 import type { ProjectAssets } from "../lib/project-assets";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 
@@ -62,54 +65,9 @@ function DribbbleIcon() { return <Icon><circle cx="12" cy="12" r="9"/><path d="M
 function ThemeIcon() { return <Icon><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z"/></Icon>; }
 function ArrowIcon() { return <Icon><path d="M5 19 19 5M8 5h11v11"/></Icon>; }
 
-export default function Home({ assets }: { assets: Record<string, ProjectAssets> }) {
-  const contactLink = useContactLink();
-  const [splash, setSplash] = useState(true);
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
-  const [themeReady, setThemeReady] = useState(false);
-  const [cursor, setCursor] = useState({ x: 0, y: 0 });
-  const [cursorVisible, setCursorVisible] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [projectFilter, setProjectFilter] = useState<"uiux" | "graphics">("uiux");
-  const [lightboxImage, setLightboxImage] = useState<LightboxImageState | null>(null);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const lightboxStageRef = useRef<HTMLDivElement>(null);
-  const lightboxSourceRef = useRef<HTMLButtonElement | null>(null);
-  const lightboxAnimationRef = useRef<Animation | null>(null);
-  const lightboxClosingRef = useRef(false);
+function TypingRole() {
   const roleText = "UI/UX & Graphics Designer";
   const [typedRole, setTypedRole] = useState("");
-  const [scrollThumb, setScrollThumb] = useState({ top: 0, height: 0 });
-  const [scrollDragging, setScrollDragging] = useState(false);
-  const mainContentRef = useRef<HTMLDivElement>(null);
-  const scrollbarTrackRef = useRef<HTMLDivElement>(null);
-  const dragStateRef = useRef({ startY: 0, startThumbTop: 0 });
-  const blankreaperCardRef = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const returnFilter = window.sessionStorage.getItem(RETURN_PROJECT_FILTER_KEY);
-
-    if (returnFilter === "uiux" || returnFilter === "graphics") {
-      setProjectFilter(returnFilter);
-    }
-
-    window.sessionStorage.removeItem(RETURN_PROJECT_FILTER_KEY);
-  }, []);
-
-  useEffect(() => {
-    const saved = window.localStorage.getItem("blankreaper-theme") as "light" | "dark" | null;
-    if (saved === "light" || saved === "dark") setTheme(saved);
-    setThemeReady(true);
-    const timer = window.setTimeout(() => setSplash(false), 1150);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!themeReady) return;
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("blankreaper-theme", theme);
-  }, [theme, themeReady]);
-
   useEffect(() => {
     let cancelled = false;
     let timeoutId: number | undefined;
@@ -147,6 +105,50 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
       if (timeoutId !== undefined) window.clearTimeout(timeoutId);
     };
   }, []);
+
+  return <p className="role typing-role" aria-label={roleText}>{typedRole}<span className="typing-caret" aria-hidden="true" /></p>;
+}
+
+export default function Home({ assets }: { assets: Record<string, ProjectAssets> }) {
+  const contactLink = useContactLink();
+  const [splash, setSplash] = useState(true);
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [themeReady, setThemeReady] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [projectFilter, setProjectFilter] = useState<"uiux" | "graphics">("uiux");
+  const [lightboxImage, setLightboxImage] = useState<LightboxImageState | null>(null);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const lightboxStageRef = useRef<HTMLDivElement>(null);
+  const lightboxSourceRef = useRef<HTMLButtonElement | null>(null);
+  const lightboxAnimationRef = useRef<Animation | null>(null);
+  const lightboxClosingRef = useRef(false);
+  const mainContentRef = useRef<HTMLDivElement>(null);
+  const blankreaperCardRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const returnFilter = window.sessionStorage.getItem(RETURN_PROJECT_FILTER_KEY);
+
+    if (returnFilter === "uiux" || returnFilter === "graphics") {
+      setProjectFilter(returnFilter);
+    }
+
+    window.sessionStorage.removeItem(RETURN_PROJECT_FILTER_KEY);
+  }, []);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("blankreaper-theme") as "light" | "dark" | null;
+    if (saved === "light" || saved === "dark") setTheme(saved);
+    setThemeReady(true);
+    const timer = window.setTimeout(() => setSplash(false), 1150);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!themeReady) return;
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("blankreaper-theme", theme);
+  }, [theme, themeReady]);
+
 
   const getLightboxTransform = (source: LightboxRect, target: LightboxRect) => {
     const sourceCenterX = source.left + source.width / 2;
@@ -357,109 +359,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
     card.style.setProperty("--card-shadow-y", "8px");
   };
 
-  useEffect(() => {
-    const move = (event: MouseEvent) => {
-      setCursor({ x: event.clientX, y: event.clientY });
-      setCursorVisible(true);
-    };
-    const leave = () => setCursorVisible(false);
-    window.addEventListener("mousemove", move);
-    document.documentElement.addEventListener("mouseleave", leave);
-    return () => {
-      window.removeEventListener("mousemove", move);
-      document.documentElement.removeEventListener("mouseleave", leave);
-    };
-  }, []);
 
-  useEffect(() => {
-    const content = mainContentRef.current;
-    if (!content) return;
-
-    const updateScrollbar = () => {
-      const track = scrollbarTrackRef.current;
-      if (!track) return;
-
-      const viewport = content.clientHeight;
-      const total = content.scrollHeight;
-      const trackHeight = track.clientHeight;
-      if (!viewport || total <= viewport || !trackHeight) {
-        setScrollThumb({ top: 0, height: 0 });
-        return;
-      }
-
-      const height = Math.max(34, (viewport / total) * trackHeight);
-      const maxTop = trackHeight - height;
-      const top = (content.scrollTop / (total - viewport)) * maxTop;
-      setScrollThumb({ top, height });
-    };
-
-    updateScrollbar();
-    content.addEventListener("scroll", updateScrollbar, { passive: true });
-    window.addEventListener("resize", updateScrollbar);
-    return () => {
-      content.removeEventListener("scroll", updateScrollbar);
-      window.removeEventListener("resize", updateScrollbar);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!scrollDragging) return;
-
-    const handlePointerMove = (event: PointerEvent) => {
-      const content = mainContentRef.current;
-      const track = scrollbarTrackRef.current;
-      if (!content || !track || !scrollThumb.height) return;
-
-      setCursor({ x: event.clientX, y: event.clientY });
-      setCursorVisible(true);
-
-      const maxTop = track.clientHeight - scrollThumb.height;
-      if (maxTop <= 0) return;
-
-      const delta = event.clientY - dragStateRef.current.startY;
-      const thumbTop = Math.max(0, Math.min(maxTop, dragStateRef.current.startThumbTop + delta));
-      const progress = thumbTop / maxTop;
-      content.scrollTop = progress * (content.scrollHeight - content.clientHeight);
-    };
-
-    const stopDragging = () => setScrollDragging(false);
-
-    window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerup", stopDragging);
-    window.addEventListener("pointercancel", stopDragging);
-    document.body.style.userSelect = "none";
-
-    return () => {
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerup", stopDragging);
-      window.removeEventListener("pointercancel", stopDragging);
-      document.body.style.userSelect = "";
-    };
-  }, [scrollDragging, scrollThumb.height, scrollThumb.top]);
-
-  const handleScrollbarPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    const content = mainContentRef.current;
-    const track = scrollbarTrackRef.current;
-    if (!content || !track || !scrollThumb.height) return;
-
-    const target = event.target as HTMLElement;
-    if (target.dataset.scrollThumb !== "true") {
-      const rect = track.getBoundingClientRect();
-      const clickY = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
-      const maxTop = rect.height - scrollThumb.height;
-      const top = Math.max(0, Math.min(maxTop, clickY - scrollThumb.height / 2));
-      content.scrollTop = (top / maxTop) * (content.scrollHeight - content.clientHeight);
-      setScrollThumb((current) => ({ ...current, top }));
-    }
-
-    dragStateRef.current = { startY: event.clientY, startThumbTop: scrollThumb.top };
-    setCursor({ x: event.clientX, y: event.clientY });
-    setCursorVisible(true);
-    setScrollDragging(true);
-  };
 
   return (
     <main className="site-shell">
@@ -470,7 +370,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
           <header className="topline">
             <div className="identity">
               <p className="name">Nazmul Shihab</p>
-              <p className="role typing-role" aria-label={roleText}>{typedRole}<span className="typing-caret" aria-hidden="true" /></p>
+              <TypingRole />
             </div>
             <span className="contact-button-shell">
               <span className="contact-border-glow" aria-hidden="true">
@@ -543,7 +443,9 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
                       }
                     >
                       {assets[project.id]?.cover ? (
-                        <img
+                        <Image
+                          fill
+                          sizes="(max-width: 480px) 85vw, 250px"
                           src={assets[project.id].cover!}
                           alt={`${project.name} project cover`}
                           style={fillCardImageStyle}
@@ -567,7 +469,9 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
                             onClick={(event) => openLightbox(event, src, `${project.name} preview ${index + 1}`)}
                             aria-label={`Open ${project.name} preview ${index + 1}`}
                           >
-                            <img
+                            <Image
+                              fill
+                              sizes="82px"
                               src={src}
                               alt={`${project.name} preview ${index + 1}`}
                               style={fillCardImageStyle}
@@ -641,18 +545,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
           </div>
         )}
 
-        <div
-          ref={scrollbarTrackRef}
-          className={`custom-scrollbar ${scrollThumb.height ? "is-visible" : ""} ${scrollDragging ? "is-dragging" : ""}`}
-          onPointerDown={handleScrollbarPointerDown}
-          aria-hidden="true"
-        >
-          <div
-            className="custom-scrollbar-thumb"
-            data-scroll-thumb="true"
-            style={{ height: scrollThumb.height, transform: `translateY(${scrollThumb.top}px)` }}
-          />
-        </div>
+        <CustomScrollbar scrollRef={mainContentRef} />
 
         <nav className="side-nav" aria-label="Portfolio navigation">
           <Link className="nav-item active" href="/" aria-label="Home" title="Home"><HomeIcon /></Link>
@@ -665,9 +558,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
           <button className="nav-item theme-button" type="button" aria-label="Toggle theme" title={theme === "light" ? "Dark mode" : "Light mode"} onClick={() => setTheme(v => v === "light" ? "dark" : "light")}><ThemeIcon /></button>
         </nav>
 
-        <div className={`cursor ${cursorVisible ? "visible" : ""} ${preview ? "previewing" : ""} ${lightboxImage ? "lightbox-active" : ""}`} style={{ left: cursor.x, top: cursor.y }}>
-          {preview ? <span>{preview}</span> : <span className="cursor-dot" />}
-        </div>
+        <Cursor preview={preview} lightboxActive={!!lightboxImage} />
       </section>
     </main>
   );
