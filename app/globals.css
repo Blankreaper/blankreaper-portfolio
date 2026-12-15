@@ -617,6 +617,27 @@ html.lightbox-transition-active .landing-preview-button:hover img,
   font: 500 10px/1 "DM Mono", monospace;
   letter-spacing: .04em;
 }
+/* Keep the four desktop columns within the narrower laptop content area. */
+@media (min-width: 1101px) and (max-width: 1439px) {
+  .landing-projects { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .landing-project {
+    min-width: 0;
+    grid-template-columns:
+      clamp(160px, calc(26.55vw - 132.32px), 250px)
+      minmax(0, 1fr)
+      clamp(190px, calc(32.45vw - 167.27px), 300px)
+      auto;
+    gap: clamp(16px, calc(5.31vw - 42.46px), 34px);
+  }
+  .landing-project-info { min-width: 0; overflow-wrap: anywhere; }
+  .landing-project-previews {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 82px));
+  }
+  .landing-preview { width: 100%; min-width: 0; }
+}
+
 @media (max-width: 1100px) {
   .landing-project { grid-template-columns:190px 1fr; }
   .landing-project-previews { grid-column:2; }
