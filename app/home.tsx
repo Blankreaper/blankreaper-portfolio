@@ -471,7 +471,10 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
                           >
                             <Image
                               fill
-                              sizes="82px"
+                              // The 16:9 image fills a square using object-fit: cover.
+                              // Its rendered width before cropping is about 146px.
+                              sizes="146px"
+                              quality={90}
                               src={src}
                               alt={`${project.name} preview ${index + 1}`}
                               style={fillCardImageStyle}
