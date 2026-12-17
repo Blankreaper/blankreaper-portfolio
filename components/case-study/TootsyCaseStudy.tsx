@@ -43,7 +43,7 @@ function ThemeComparison() {
     <div className={styles.themeHeading}>
       <div><p className={styles.eyebrow}>THE DUAL-THEME EXPERIENCE</p><h2 id="tootsy-theme-heading">Same fit.<br /><span>Different mood.</span></h2></div>
       <div className={styles.switch} role="group" aria-label="Compare interface themes">
-        {(["light", "dark"] as const).map(value => <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>{value === "light" ? "☀ Light" : "☾ Dark"}</button>)}
+        {(["light", "dark"] as const).map(value => <button key={value} type="button" data-cursor={`Preview ${value} mode`} aria-pressed={mode === value} onClick={() => setMode(value)}>{value === "light" ? "☀ Light" : "☾ Dark"}</button>)}
       </div>
     </div>
     <p>Light and dark interfaces preserve the same layout, information hierarchy and shopping controls while adapting to individual visual preferences.</p>
@@ -64,7 +64,7 @@ export default function TootsyCaseStudy() {
     <Showcase file="cover" alt="tootsy cover with a diagonal montage of light and dark mobile interfaces" first />
     <section id="tootsy-overview" className={styles.chapter}>
       <div className={styles.intro}>
-        <div><p className={styles.eyebrow}>SELECTED WORK / PRODUCT DESIGN</p><h1 id="tootsy-title">tootsy<span>.</span></h1><p className={styles.subtitle}>Footwear E-Commerce · UI/UX Design</p><p className={styles.lead}>tootsy is a conceptual mobile shopping experience built around footwear discovery, product-focused visuals and personalized browsing through light and dark interfaces.</p></div>
+        <div><p className={styles.eyebrow}>SELECTED WORK / PRODUCT DESIGN</p><h1 data-project="project-03" id="tootsy-title">tootsy<span>.</span></h1><p className={styles.subtitle}>Footwear E-Commerce · UI/UX Design</p><p className={styles.lead}>tootsy is a conceptual mobile shopping experience built around footwear discovery, product-focused visuals and personalized browsing through light and dark interfaces.</p></div>
         <div className={styles.introMeta}><dl><div><dt>Role</dt><dd>UI/UX Designer</dd></div><div><dt>Scope</dt><dd>Mobile UI/UX</dd></div><div><dt>Tools</dt><dd>Adobe XD · Photoshop</dd></div><div><dt>Status</dt><dd>Concept &amp; prototype</dd></div></dl><PrototypeLink /></div>
       </div>
       <div className={styles.manifesto}>

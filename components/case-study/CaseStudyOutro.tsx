@@ -101,6 +101,7 @@ export default function CaseStudyOutro({
         <button
           className={`case-next-work-button ${isLeaving ? "is-leaving" : ""}`}
           type="button"
+          data-cursor={`Next · ${nextProject.name}`}
           onClick={handleNextWork}
           disabled={isLeaving}
           aria-label={`View next ${category === "uiux" ? "UI/UX" : "graphics"} project: ${nextProject.name}`}

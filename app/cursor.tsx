@@ -2,67 +2,145 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { glyphs, hintFor, secret, type Hint } from "./cursor-hints";
 
-export default function Cursor({ preview = null, lightboxActive = false }: {
-  preview?: string | null;
-  lightboxActive?: boolean;
-}) {
+function TinyReaper() {
+  return (
+    <svg className="cursor-reaper" viewBox="0 0 18 16" fill="currentColor" shapeRendering="crispEdges">
+      <path d="M5 1h5v1h2v2h1v6h1v3h1v2h-4v-1H9v1H6v-1H4v1H1v-2h1v-3h1V4h1V2h1z" />
+      <path fill="var(--bg)" d="M6 5h5v1h1v4H5V6h1z" />
+      <path className="reaper-eyes" d="M7 7h1v2H7zm3 0h1v2h-1z" />
+      <path d="M15 2h1v13h-1zM13 1h4v1h1v3h-1V4h-1V3h-3z" />
+    </svg>
+  );
+}
+
+export default function Cursor({ lightboxActive = false }: { lightboxActive?: boolean }) {
   const cursorRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [hint, setHint] = useState<Hint | null>(null);
+  const [found, setFound] = useState(false);
 
   useEffect(() => setMounted(true), []);
+
+  const overAlias = hint === secret;
+
+  // Stay over the alias to wake a little companion. It follows for a few
+  // seconds on empty space and steps aside for every other hint.
+  useEffect(() => {
+    if (overAlias === found) return;
+    const id = window.setTimeout(() => setFound(overAlias), overAlias ? 1700 : 7000);
+    return () => window.clearTimeout(id);
+  }, [overAlias, found]);
 
   useEffect(() => {
     const cursor = cursorRef.current;
     if (!cursor) return;
-    let frame: number | null = null;
-    let x = 0;
-    let y = 0;
-    let visible = false;
+    const root = document.documentElement;
+    const desktop = window.matchMedia("(min-width: 701px) and (any-hover: hover) and (any-pointer: fine)");
+    let frame = 0;
+    let x = 0, y = 0;
+    let active = false;
+    let target: Element | null = null;
+    let lastTarget: Element | null = null;
+    let dismissed = false;
 
+    const hide = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      active = false;
+      target = lastTarget = null;
+      dismissed = false;
+      root.classList.remove("custom-pointer");
+      setHint(null);
+      setFound(false);
+    };
+
+    const draw = () => {
+      frame = 0;
+      // A scroll or click can change what's under a stationary pointer.
+      const under = target ?? document.elementFromPoint(x, y);
+      if (!under || under !== lastTarget) {
+        lastTarget = under;
+        dismissed = false;
+        const next = under && hintFor(under);
+        setHint(old => old?.text === next?.text && old?.icon === next?.icon ? old : next);
+      }
+      cursor.style.transform = `translate3d(${x}px,${y}px,0)`;
+      cursor.toggleAttribute("data-left", x > window.innerWidth - 280);
+      cursor.toggleAttribute("data-below", y < 72);
+      if (!root.classList.contains("custom-pointer")) root.classList.add("custom-pointer");
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
     const move = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch" || !desktop.matches) {
+        if (active) hide();
+        return;
+      }
+      active = true;
       x = event.clientX;
       y = event.clientY;
-      // Coalesce input events without rerendering the page or changing layout.
-      if (frame !== null) return;
-      frame = requestAnimationFrame(() => {
-        frame = null;
-        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        if (!visible) {
-          cursor.style.opacity = "1";
-          visible = true;
-        }
-      });
+      target = event.target instanceof Element ? event.target : null;
+      schedule();
     };
-    const leave = () => {
-      if (frame !== null) cancelAnimationFrame(frame);
-      frame = null;
-      cursor.style.opacity = "0";
-      visible = false;
+    const refresh = () => {
+      if (!active || dismissed) return;
+      target = lastTarget = null;
+      schedule();
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Tab") hide();
+      if (event.key === "Escape") {
+        dismissed = true;
+        setHint(null);
+        setFound(false);
+      }
     };
 
     window.addEventListener("pointermove", move, { passive: true });
-    window.addEventListener("blur", leave);
-    document.documentElement.addEventListener("pointerleave", leave);
-    document.addEventListener("visibilitychange", leave);
+    window.addEventListener("pointerover", move, { passive: true });
+    window.addEventListener("scroll", refresh, true);
+    window.addEventListener("click", refresh);
+    window.addEventListener("resize", refresh);
+    window.addEventListener("keydown", key);
+    window.addEventListener("blur", hide);
+    root.addEventListener("pointerleave", hide);
+    document.addEventListener("visibilitychange", hide);
+    desktop.addEventListener("change", hide);
     return () => {
-      leave();
+      hide();
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("blur", leave);
-      document.documentElement.removeEventListener("pointerleave", leave);
-      document.removeEventListener("visibilitychange", leave);
+      window.removeEventListener("pointerover", move);
+      window.removeEventListener("scroll", refresh, true);
+      window.removeEventListener("click", refresh);
+      window.removeEventListener("resize", refresh);
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("blur", hide);
+      root.removeEventListener("pointerleave", hide);
+      document.removeEventListener("visibilitychange", hide);
+      desktop.removeEventListener("change", hide);
     };
   }, [mounted]);
 
   if (!mounted) return null;
-
-  // Keep the moving layer outside page clipping and transition containers.
+  const reveal = overAlias && found;
   return createPortal(
-    <div ref={cursorRef}
-      className={`cursor ${preview ? "previewing" : ""} ${lightboxActive ? "lightbox-active" : ""}`}
-      aria-hidden="true">
-      {preview ? <span>{preview}</span> : <span className="cursor-dot" />}
+    <div ref={cursorRef} aria-hidden="true"
+      className={`cursor${hint ? " has-hint" : ""}${lightboxActive ? " lightbox-active" : ""}`}>
+      <span className="cursor-ring" />
+      <span className="cursor-dot" />
+      {hint ? (
+        <span key={hint.text} className={`cursor-hint${overAlias && !found ? " waiting" : ""}`}>
+          {reveal ? <TinyReaper /> : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d={glyphs[hint.icon]} />
+            </svg>
+          )}
+          {reveal ? "You found me!" : hint.text}
+        </span>
+      ) : found && !lightboxActive && <span className="cursor-friend"><TinyReaper /></span>}
     </div>,
     document.body
   );

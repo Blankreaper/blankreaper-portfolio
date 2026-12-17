@@ -57,7 +57,7 @@ export default function GraphicsPage() {
         {projects.map((project) => (
           <article
             className="project-row project-row-rich graphics-row"
-            key={project.id}
+            data-project={project.id} key={project.id}
           >
             <div
               className="project-thumb project-thumb-main"

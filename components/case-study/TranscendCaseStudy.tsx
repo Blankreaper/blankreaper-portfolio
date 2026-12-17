@@ -33,7 +33,7 @@ export default function TranscendCaseStudy() {
 
       <section id="transcend-overview" className={styles.chapter}>
         <p className={styles.kicker}>01 / PROJECT OVERVIEW</p>
-        <h1 id="transcend-title">Transcend</h1>
+        <h1 data-project="project-01" id="transcend-title">Transcend</h1>
         <p className={styles.subtitle}>Real-Life Leveling System · UI/UX Design</p>
         <p className={styles.lead}>Transcend is a conceptual smartwatch experience inspired by manhwa-style leveling systems. It combines physical activity, environmental conditions and personal attributes to explore a gamified approach to fitness and self-development.</p>
         <dl className={styles.metadata}>

@@ -34,14 +34,14 @@ export default function SideNav() {
 
   return (
     <nav className="side-nav" aria-label="Portfolio navigation">
-      <Link className="nav-item" href="/" aria-label="Home" title="Home"><HomeIcon /></Link>
-      <a className="nav-item" href="/Nazmul-Shihab-Shishir-CV.pdf" target="_blank" rel="noopener noreferrer" aria-label="CV (opens in a new tab)" title="CV"><CVIcon /></a>
-      <a className="nav-item" href="https://github.com/Blankreaper" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><GithubIcon /></a>
-      <a className="nav-item" href="https://www.linkedin.com/in/blankreaper" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><LinkedInIcon /></a>
-      <a className="nav-item" href="https://www.behance.net/blankreaper" target="_blank" rel="noreferrer" aria-label="Behance" title="Behance"><BehanceIcon /></a>
-      <a className="nav-item" href="https://dribbble.com/blankreaper" target="_blank" rel="noreferrer" aria-label="Dribbble" title="Dribbble"><DribbbleIcon /></a>
+      <Link className="nav-item" href="/" aria-label="Home"><HomeIcon /></Link>
+      <a className="nav-item" href="/Nazmul-Shihab-Shishir-CV.pdf" target="_blank" rel="noopener noreferrer" aria-label="CV (opens in a new tab)"><CVIcon /></a>
+      <a className="nav-item" href="https://github.com/Blankreaper" target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon /></a>
+      <a className="nav-item" href="https://www.linkedin.com/in/blankreaper" target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+      <a className="nav-item" href="https://www.behance.net/blankreaper" target="_blank" rel="noreferrer" aria-label="Behance"><BehanceIcon /></a>
+      <a className="nav-item" href="https://dribbble.com/blankreaper" target="_blank" rel="noreferrer" aria-label="Dribbble"><DribbbleIcon /></a>
       <span className="nav-divider" />
-      <button className="nav-item theme-button" type="button" aria-label="Toggle theme" title={theme === "light" ? "Dark mode" : "Light mode"} onClick={toggleTheme}><ThemeIcon /></button>
+      <button className="nav-item theme-button" type="button" aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} onClick={toggleTheme}><ThemeIcon /></button>
     </nav>
   );
 }

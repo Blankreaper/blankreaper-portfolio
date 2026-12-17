@@ -27,7 +27,7 @@ export default function KirkCaseStudy() {
     <Showcase file="cover" alt="kirk project cover with a mosaic of mobile screens and the original wordmark" first />
     <section id="kirk-overview" className={styles.chapter}>
       <p className={styles.kicker}>01 / PROJECT OVERVIEW</p>
-      <h1 id="kirk-title">kirk</h1>
+      <h1 data-project="project-02" id="kirk-title">kirk</h1>
       <p className={styles.subtitle}>Social Media Platform · UI/UX Design</p>
       <p className={styles.lead}>kirk is a conceptual social media platform built around simplicity, individuality and self-expression. It explores an alternative social experience through unconventional navigation, restrained visuals and familiar social interactions.</p>
       <dl className={styles.metadata}>

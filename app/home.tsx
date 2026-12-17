@@ -9,11 +9,6 @@ import CustomScrollbar from "./custom-scrollbar";
 import type { ProjectAssets } from "../lib/project-assets";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 
-const works = [
-  { id: "uiux", label: "UI / UX", preview: "VIEW UI/UX" },
-  { id: "graphics", label: "GRAPHICS\nDESIGN", preview: "VIEW GRAPHICS" },
-];
-
 const projects = {
   uiux: [
     { id: "project-01", number: "01", name: "Transcend", category: "Real-Life Leveling System UI/UX Design", demo: "https://www.figma.com/proto/3uozYgurZF2U6K9MI3mnCQ/Transcend-%C2%A9-Blankreaper" },
@@ -114,7 +109,6 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
   const [splash, setSplash] = useState(true);
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [themeReady, setThemeReady] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
   const [projectFilter, setProjectFilter] = useState<"uiux" | "graphics">("uiux");
   const [lightboxImage, setLightboxImage] = useState<LightboxImageState | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -395,6 +389,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
             <p className="intro">Also known as <span
               ref={blankreaperCardRef}
               className="blankreaper-card"
+              data-cursor="alias"
               onPointerMove={handleBlankreaperMove}
               onPointerLeave={resetBlankreaperCard}
               onPointerCancel={resetBlankreaperCard}
@@ -415,6 +410,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
                   className={`filter-tab ${projectFilter === "uiux" ? "active" : ""}`}
                   type="button"
                   role="tab"
+                  data-cursor="Interface projects"
                   aria-selected={projectFilter === "uiux"}
                   onClick={() => setProjectFilter("uiux")}
                 >
@@ -424,6 +420,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
                   className={`filter-tab ${projectFilter === "graphics" ? "active" : ""}`}
                   type="button"
                   role="tab"
+                  data-cursor="Branding & campaigns"
                   aria-selected={projectFilter === "graphics"}
                   onClick={() => setProjectFilter("graphics")}
                 >
@@ -433,7 +430,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
 
               <div className="landing-projects">
                 {projects[projectFilter].map((project) => (
-                  <article className="landing-project" key={project.id}>
+                  <article className="landing-project" data-project={project.id} key={project.id}>
                     <div
                       className="landing-project-thumb"
                       style={
@@ -463,6 +460,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
                         assets[project.id].previews.map((src, index) => src ? (
                           <button
                             className="landing-preview landing-preview-button"
+                            data-cursor={`Enlarge · ${index + 1} of 3`}
                             key={src}
                             type="button"
                             style={{ position: "relative", overflow: "hidden" }}
@@ -551,17 +549,17 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
         <CustomScrollbar scrollRef={mainContentRef} />
 
         <nav className="side-nav" aria-label="Portfolio navigation">
-          <Link className="nav-item active" href="/" aria-label="Home" title="Home"><HomeIcon /></Link>
-          <a className="nav-item" href="/Nazmul-Shihab-Shishir-CV.pdf" target="_blank" rel="noopener noreferrer" aria-label="CV (opens in a new tab)" title="CV"><CVIcon /></a>
-          <a className="nav-item" href="https://github.com/Blankreaper" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub"><GithubIcon /></a>
-          <a className="nav-item" href="https://www.linkedin.com/in/blankreaper" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><LinkedInIcon /></a>
-          <a className="nav-item" href="https://www.behance.net/blankreaper" target="_blank" rel="noreferrer" aria-label="Behance" title="Behance"><BehanceIcon /></a>
-          <a className="nav-item" href="https://dribbble.com/blankreaper" target="_blank" rel="noreferrer" aria-label="Dribbble" title="Dribbble"><DribbbleIcon /></a>
+          <Link className="nav-item active" href="/" aria-label="Home"><HomeIcon /></Link>
+          <a className="nav-item" href="/Nazmul-Shihab-Shishir-CV.pdf" target="_blank" rel="noopener noreferrer" aria-label="CV (opens in a new tab)"><CVIcon /></a>
+          <a className="nav-item" href="https://github.com/Blankreaper" target="_blank" rel="noreferrer" aria-label="GitHub"><GithubIcon /></a>
+          <a className="nav-item" href="https://www.linkedin.com/in/blankreaper" target="_blank" rel="noreferrer" aria-label="LinkedIn"><LinkedInIcon /></a>
+          <a className="nav-item" href="https://www.behance.net/blankreaper" target="_blank" rel="noreferrer" aria-label="Behance"><BehanceIcon /></a>
+          <a className="nav-item" href="https://dribbble.com/blankreaper" target="_blank" rel="noreferrer" aria-label="Dribbble"><DribbbleIcon /></a>
           <span className="nav-divider" />
-          <button className="nav-item theme-button" type="button" aria-label="Toggle theme" title={theme === "light" ? "Dark mode" : "Light mode"} onClick={() => setTheme(v => v === "light" ? "dark" : "light")}><ThemeIcon /></button>
+          <button className="nav-item theme-button" type="button" aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"} onClick={() => setTheme(v => v === "light" ? "dark" : "light")}><ThemeIcon /></button>
         </nav>
 
-        <Cursor preview={preview} lightboxActive={!!lightboxImage} />
+        <Cursor lightboxActive={!!lightboxImage} />
       </section>
     </main>
   );

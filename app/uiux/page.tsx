@@ -54,7 +54,7 @@ export default function UIUXPage() {
 
       <section className="project-list project-list-rich" aria-label="UI/UX projects">
         {projects.map((project) => (
-          <article className="project-row project-row-rich" key={project.id}>
+          <article className="project-row project-row-rich" data-project={project.id} key={project.id}>
             <div
               className="project-thumb project-thumb-main"
               style={
