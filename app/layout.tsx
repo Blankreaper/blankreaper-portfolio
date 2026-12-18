@@ -5,6 +5,9 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title,
+  verification: {
+    google: "D3CXDFZyvCi1nN5FPiCPFQS-MCHe7AyhWpYQ8dxVsLs",
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
