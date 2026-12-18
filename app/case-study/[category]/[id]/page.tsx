@@ -1,2 +1,6 @@
-import CaseStudyPage from "./case-study-client";
-export default function Page({ params }: { params: Promise<{ category: string; id: string }> }) { return <CaseStudyPage params={params} />; }
+import { notFound } from "next/navigation";
+
+// All published studies have their own static routes.
+export default function UnknownCaseStudy() {
+  notFound();
+}

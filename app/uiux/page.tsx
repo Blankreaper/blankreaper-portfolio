@@ -1,8 +1,11 @@
+import { pageMetadata } from "../../lib/metadata";
 import { uiuxAssets } from "../../lib/project-assets";
 import Link from "next/link";
 import ThemeSync from "../theme-sync";
 import Cursor from "../cursor";
 import SideNav from "../side-nav";
+
+export const metadata = pageMetadata("/uiux");
 
 const projects = [
   {
@@ -53,7 +56,7 @@ export default function UIUXPage() {
       </header>
 
       <section className="project-list project-list-rich" aria-label="UI/UX projects">
-        {projects.map((project) => (
+        {projects.map((project, projectIndex) => (
           <article className="project-row project-row-rich" data-project={project.id} key={project.id}>
             <div
               className="project-thumb project-thumb-main"
@@ -65,6 +68,11 @@ export default function UIUXPage() {
             >
               {assets[project.id]?.cover ? (
                 <img
+                  width={3840}
+                  height={2160}
+                  decoding="async"
+                  loading={projectIndex === 0 ? "eager" : "lazy"}
+                  fetchPriority={projectIndex === 0 ? "high" : "auto"}
                   src={assets[project.id].cover!}
                   alt={`${project.name} project cover`}
                   style={fillImageStyle}
@@ -91,6 +99,10 @@ export default function UIUXPage() {
                     style={{ position: "relative", overflow: "hidden" }}
                   >
                     <img
+                      width={3840}
+                      height={2160}
+                      decoding="async"
+                      loading="lazy"
                       src={src}
                       alt={`${project.name} preview ${index + 1}`}
                       style={fillImageStyle}

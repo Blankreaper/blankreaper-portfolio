@@ -63,12 +63,34 @@ function ArrowIcon() { return <Icon><path d="M5 19 19 5M8 5h11v11"/></Icon>; }
 function TypingRole() {
   const roleText = "UI/UX & Graphics Designer";
   const [typedRole, setTypedRole] = useState("");
+  const roleRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
+    const role = roleRef.current;
+    if (!role) return;
     let cancelled = false;
     let timeoutId: number | undefined;
+    let inView = true;
+    let resume: (() => void) | undefined;
+
+    // Finish the current delay, then wait to type the next character until visible.
+    const syncVisibility = () => {
+      if (inView && !document.hidden && resume) {
+        resume();
+        resume = undefined;
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncVisibility();
+    });
+    observer.observe(role);
+    document.addEventListener("visibilitychange", syncVisibility);
 
     const wait = (ms: number) => new Promise<void>((resolve) => {
-      timeoutId = window.setTimeout(resolve, ms);
+      timeoutId = window.setTimeout(() => {
+        if (inView && !document.hidden) resolve();
+        else resume = resolve;
+      }, ms);
     });
 
     const typeLoop = async () => {
@@ -97,11 +119,13 @@ function TypingRole() {
 
     return () => {
       cancelled = true;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
       if (timeoutId !== undefined) window.clearTimeout(timeoutId);
     };
   }, []);
 
-  return <p className="role typing-role" aria-label={roleText}>{typedRole}<span className="typing-caret" aria-hidden="true" /></p>;
+  return <p ref={roleRef} className="role typing-role" aria-label={roleText}>{typedRole}<span className="typing-caret" aria-hidden="true" /></p>;
 }
 
 export default function Home({ assets }: { assets: Record<string, ProjectAssets> }) {
@@ -239,7 +263,8 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
       },
     );
 
-    window.requestAnimationFrame(() => setLightboxOpen(true));
+    const frame = window.requestAnimationFrame(() => setLightboxOpen(true));
+    return () => window.cancelAnimationFrame(frame);
   }, [lightboxImage]);
 
   const closeLightbox = () => {
@@ -326,13 +351,21 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
     restoreLightboxSource();
   }, []);
 
-  const handleBlankreaperMove = (event: ReactPointerEvent<HTMLSpanElement>) => {
+  const cardPointer = useRef({ x: 0, y: 0, frame: 0 });
+  useEffect(() => {
+    const pointer = cardPointer.current;
+    return () => cancelAnimationFrame(pointer.frame);
+  }, []);
+
+  const drawCard = () => {
+    const pointer = cardPointer.current;
+    pointer.frame = 0;
     const card = blankreaperCardRef.current;
     if (!card || window.matchMedia("(hover: none)").matches) return;
 
     const rect = card.getBoundingClientRect();
-    const x = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
-    const y = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+    const x = (pointer.x - (rect.left + rect.width / 2)) / (rect.width / 2);
+    const y = (pointer.y - (rect.top + rect.height / 2)) / (rect.height / 2);
     const clampedX = Math.max(-1, Math.min(1, x));
     const clampedY = Math.max(-1, Math.min(1, y));
 
@@ -343,7 +376,16 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
     card.style.setProperty("--card-shadow-y", `${8 - clampedY * 3}px`);
   };
 
+  const handleBlankreaperMove = (event: ReactPointerEvent<HTMLSpanElement>) => {
+    const pointer = cardPointer.current;
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    if (!pointer.frame) pointer.frame = requestAnimationFrame(drawCard);
+  };
+
   const resetBlankreaperCard = () => {
+    cancelAnimationFrame(cardPointer.current.frame);
+    cardPointer.current.frame = 0;
     const card = blankreaperCardRef.current;
     if (!card) return;
     card.style.setProperty("--card-rx", "0deg");
@@ -363,7 +405,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
         <div className="main-content" ref={mainContentRef}>
           <header className="topline">
             <div className="identity">
-              <p className="name">Nazmul Shihab</p>
+              <h1 className="name">Nazmul Shihab</h1>
               <TypingRole />
             </div>
             <span className="contact-button-shell">
@@ -398,7 +440,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
             >Blankreaper</span> <br className="intro-break-after-card" /> I design digital experiences that are user-focused, <br className="desktop-break" /> visually refined, and purposeful. </p>
 
             <div className="works-block">
-              <div className="works-heading"><p className="eyebrow">Works</p><span>•</span></div>
+              <div className="works-heading"><h2 className="eyebrow">Works</h2><span>•</span></div>
 
               <div
                 className={`work-filter ${projectFilter === "graphics" ? "is-graphics" : "is-uiux"}`}
@@ -429,7 +471,7 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
               </div>
 
               <div className="landing-projects">
-                {projects[projectFilter].map((project) => (
+                {projects[projectFilter].map((project, projectIndex) => (
                   <article className="landing-project" data-project={project.id} key={project.id}>
                     <div
                       className="landing-project-thumb"
@@ -442,6 +484,8 @@ export default function Home({ assets }: { assets: Record<string, ProjectAssets>
                       {assets[project.id]?.cover ? (
                         <Image
                           fill
+                          priority={projectIndex === 0}
+                          fetchPriority={projectIndex === 0 ? "high" : "auto"}
                           sizes="(max-width: 480px) 85vw, 250px"
                           src={assets[project.id].cover!}
                           alt={`${project.name} project cover`}

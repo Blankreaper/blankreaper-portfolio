@@ -8,7 +8,9 @@ type CustomScrollbarProps = {
 
 export default function CustomScrollbar({ scrollRef }: CustomScrollbarProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const [scrollThumb, setScrollThumb] = useState({ top: 0, height: 0 });
+  const thumbRef = useRef<HTMLDivElement>(null);
+  const thumbTopRef = useRef(0);
+  const [thumbHeight, setThumbHeight] = useState(0);
   const [scrollDragging, setScrollDragging] = useState(false);
   const dragStateRef = useRef({ startY: 0, startThumbTop: 0 });
 
@@ -16,34 +18,42 @@ export default function CustomScrollbar({ scrollRef }: CustomScrollbarProps) {
     const content = scrollRef.current;
     if (!content) return;
 
-    const updateScrollbar = () => {
-      const track = trackRef.current;
-      if (!track) return;
+    const track = trackRef.current;
+    const thumb = thumbRef.current;
+    if (!track || !thumb) return;
 
+    let ratio = 0;
+    const position = () => {
+      const top = content.scrollTop * ratio;
+      if (thumbTopRef.current === top) return;
+      thumbTopRef.current = top;
+      thumb.style.transform = `translateY(${top}px)`;
+    };
+
+    const updateScrollbar = () => {
       const viewport = content.clientHeight;
       const total = content.scrollHeight;
       const trackHeight = track.clientHeight;
-      if (!viewport || total <= viewport || !trackHeight) {
-        setScrollThumb({ top: 0, height: 0 });
-        return;
-      }
-
-      const height = Math.max(34, (viewport / total) * trackHeight);
-      const maxTop = trackHeight - height;
-      const top = (content.scrollTop / (total - viewport)) * maxTop;
-      setScrollThumb({ top, height });
+      const height = viewport && total > viewport && trackHeight
+        ? Math.max(34, (viewport / total) * trackHeight)
+        : 0;
+      ratio = height ? (trackHeight - height) / (total - viewport) : 0;
+      setThumbHeight(height);
+      position();
     };
 
     updateScrollbar();
-    content.addEventListener("scroll", updateScrollbar, { passive: true });
+    content.addEventListener("scroll", position, { passive: true });
     window.addEventListener("resize", updateScrollbar);
 
     const observer = new ResizeObserver(updateScrollbar);
     observer.observe(content);
-    if (trackRef.current) observer.observe(trackRef.current);
+    observer.observe(track);
+    // Content can grow without changing the scroll viewport itself.
+    for (const child of content.children) observer.observe(child);
 
     return () => {
-      content.removeEventListener("scroll", updateScrollbar);
+      content.removeEventListener("scroll", position);
       window.removeEventListener("resize", updateScrollbar);
       observer.disconnect();
     };
@@ -55,9 +65,9 @@ export default function CustomScrollbar({ scrollRef }: CustomScrollbarProps) {
     const handlePointerMove = (event: PointerEvent) => {
       const content = scrollRef.current;
       const track = trackRef.current;
-      if (!content || !track || !scrollThumb.height) return;
+      if (!content || !track || !thumbHeight) return;
 
-      const maxTop = track.clientHeight - scrollThumb.height;
+      const maxTop = track.clientHeight - thumbHeight;
       if (maxTop <= 0) return;
 
       const delta = event.clientY - dragStateRef.current.startY;
@@ -82,7 +92,7 @@ export default function CustomScrollbar({ scrollRef }: CustomScrollbarProps) {
       window.removeEventListener("pointercancel", stopDragging);
       document.body.style.userSelect = "";
     };
-  }, [scrollDragging, scrollThumb.height, scrollThumb.top, scrollRef]);
+  }, [scrollDragging, thumbHeight, scrollRef]);
 
   const handleScrollbarPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -90,23 +100,24 @@ export default function CustomScrollbar({ scrollRef }: CustomScrollbarProps) {
 
     const content = scrollRef.current;
     const track = trackRef.current;
-    if (!content || !track || !scrollThumb.height) return;
+    if (!content || !track || !thumbHeight) return;
 
+    let startThumbTop = thumbTopRef.current;
     const target = event.target as HTMLElement;
     if (target.dataset.scrollThumb !== "true") {
       const rect = track.getBoundingClientRect();
       const clickY = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
-      const maxTop = rect.height - scrollThumb.height;
+      const maxTop = rect.height - thumbHeight;
       if (maxTop > 0) {
-        const top = Math.max(0, Math.min(maxTop, clickY - scrollThumb.height / 2));
+        const top = Math.max(0, Math.min(maxTop, clickY - thumbHeight / 2));
         content.scrollTop = (top / maxTop) * (content.scrollHeight - content.clientHeight);
-        setScrollThumb((current) => ({ ...current, top }));
+        startThumbTop = top;
       }
     }
 
     dragStateRef.current = {
       startY: event.clientY,
-      startThumbTop: scrollThumb.top,
+      startThumbTop,
     };
     setScrollDragging(true);
   };
@@ -114,17 +125,15 @@ export default function CustomScrollbar({ scrollRef }: CustomScrollbarProps) {
   return (
     <div
       ref={trackRef}
-      className={`custom-scrollbar ${scrollThumb.height ? "is-visible" : ""} ${scrollDragging ? "is-dragging" : ""}`}
+      className={`custom-scrollbar ${thumbHeight ? "is-visible" : ""} ${scrollDragging ? "is-dragging" : ""}`}
       onPointerDown={handleScrollbarPointerDown}
       aria-hidden="true"
     >
       <div
         className="custom-scrollbar-thumb"
+        ref={thumbRef}
         data-scroll-thumb="true"
-        style={{
-          height: scrollThumb.height,
-          transform: `translateY(${scrollThumb.top}px)`,
-        }}
+        style={{ height: thumbHeight, transform: "translateY(0px)" }}
       />
     </div>
   );

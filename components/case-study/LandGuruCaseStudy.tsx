@@ -1,9 +1,9 @@
-import Image from "next/image";
+import Artwork from "./Artwork";
 import styles from "./kicscore-case-study.module.css";
 const slices = [{"src": "/case-studies/landguru/01-hero.png", "width": 2800, "height": 1574, "id": "landguru-hero"}, {"src": "/case-studies/landguru/02-overview.png", "width": 2800, "height": 1195, "id": "landguru-overview"}, {"src": "/case-studies/landguru/03-visual-direction.png", "width": 2800, "height": 640, "id": "landguru-visual-direction"}, {"src": "/case-studies/landguru/04-dashboard.png", "width": 2800, "height": 1158, "id": "landguru-dashboard"}, {"src": "/case-studies/landguru/05-color-typography.png", "width": 2800, "height": 1269, "id": "landguru-color-typography"}, {"src": "/case-studies/landguru/06-smart-listings.png", "width": 2800, "height": 1163, "id": "landguru-smart-listings"}, {"src": "/case-studies/landguru/07-closing-line.png", "width": 2800, "height": 405, "id": "landguru-closing-line"}, {"src": "/case-studies/landguru/08-secure-payment.png", "width": 2800, "height": 1580, "id": "landguru-secure-payment"}];
 export default function LandGuruCaseStudy() {
  return <article className={styles.page} aria-labelledby="landguru-title" style={{background: "#ffffff"}}>
   <div className={styles.srOnly}><h1 id="landguru-title">LandGuru — Promotional Design &amp; Marketing Visuals</h1><p>Promotional thumbnails for LandGuru, using its blue identity, cyan accents, strong typography, gradients and layered interfaces to highlight dashboard, listings and secure payment features.</p></div>
-  <div className={styles.canvas} style={{background: "#ffffff"}}>{slices.map((slice,index) => <section key={slice.src} id={slice.id} className={styles.slice}><Image src={slice.src} width={slice.width} height={slice.height} alt={index === 0 ? "LandGuru project cover" : slice.id.replace("landguru-", "").replace(/-/g," ")} priority={index === 0} unoptimized sizes="(max-width: 1200px) 100vw, 1200px" className={styles.image} draggable={false} /></section>)}</div>
+  <div className={styles.canvas} style={{background: "#ffffff"}}>{slices.map((slice,index) => <section key={slice.src} id={slice.id} className={styles.slice}><Artwork slice={slice} alt={index === 0 ? "LandGuru project cover" : slice.id.replace("landguru-", "").replace(/-/g," ")} priority={index === 0} /></section>)}</div>
  </article>;
 }

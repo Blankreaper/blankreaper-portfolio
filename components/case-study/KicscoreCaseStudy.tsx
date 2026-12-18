@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Artwork from "./Artwork";
 import styles from "./kicscore-case-study.module.css";
 
 type Slice = {
@@ -68,18 +68,7 @@ export default function KicscoreCaseStudy() {
             id={slice.id}
             className={`${styles.slice} ${slice.className ?? ""}`}
           >
-            <Image
-              src={slice.src}
-              alt=""
-              aria-hidden="true"
-              width={slice.width}
-              height={slice.height}
-              priority={slice.priority}
-              unoptimized
-              sizes="(max-width: 1200px) 100vw, 1200px"
-              className={styles.image}
-              draggable={false}
-            />
+            <Artwork slice={slice} alt="" priority={slice.priority} preloadPortrait={slice.id === "brand-rework"} />
 
             {slice.id === "overview" && (
               <nav className={styles.hotspots} aria-label="Jump to KICScore case-study sections">

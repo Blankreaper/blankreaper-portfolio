@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../../../lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Blankreaper — Portfolio",
-  description: "A conceptual social media UI/UX experience exploring individuality, content-first visuals and alternative mobile navigation.",
-};
+export const metadata = pageMetadata("/case-study/uiux/project-02");
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

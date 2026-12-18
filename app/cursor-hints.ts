@@ -31,11 +31,14 @@ const projects: Record<string, Hint> = {
 
 export const secret = { text: "Wait for it…", icon: "sparkle" } as const;
 
-export function hintFor(target: Element): Hint | null {
-  const el = target.closest<HTMLElement>(
+export function hintTarget(target: Element) {
+  return target.closest<HTMLElement>(
     "[data-cursor], [data-project], a, button, .image-lightbox, .image-lightbox-stage"
   );
-  if (!el || el.matches(":disabled, .image-lightbox-stage")) return null;
+}
+
+export function hintFor(el: HTMLElement): Hint | null {
+  if (el.matches(":disabled, .image-lightbox-stage")) return null;
   const label = el.getAttribute("aria-label") || "";
   const href = el.getAttribute("href") || "";
 

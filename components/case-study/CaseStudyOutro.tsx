@@ -2,7 +2,7 @@
 
 import { useContactLink } from "../../lib/use-contact-link";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Category = "uiux" | "graphics";
@@ -70,6 +70,8 @@ export default function CaseStudyOutro({
 }) {
   const contactLink = useContactLink();
   const router = useRouter();
+  const navigationTimer = useRef<number | undefined>(undefined);
+  const contactRef = useRef<HTMLElement>(null);
   const [isLeaving, setIsLeaving] = useState(false);
 
   const nextProject = useMemo(() => {
@@ -82,15 +84,26 @@ export default function CaseStudyOutro({
   const nextHref = `/case-study/${category}/${nextProject.id}`;
 
   useEffect(() => {
+    const contact = contactRef.current;
+    if (!contact) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      contact.classList.toggle("is-offscreen", !entry.isIntersecting);
+    }, { rootMargin: "100px" });
+    observer.observe(contact);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     router.prefetch(nextHref);
     setIsLeaving(false);
+    return () => window.clearTimeout(navigationTimer.current);
   }, [nextHref, router]);
 
   const handleNextWork = () => {
     if (isLeaving) return;
 
     setIsLeaving(true);
-    window.setTimeout(() => {
+    navigationTimer.current = window.setTimeout(() => {
       router.push(nextHref);
     }, 460);
   };
@@ -124,7 +137,7 @@ export default function CaseStudyOutro({
         </button>
       </section>
 
-      <section className="case-contact-section" aria-labelledby="case-contact-heading">
+      <section ref={contactRef} className="case-contact-section" aria-labelledby="case-contact-heading">
         <div className="case-contact-grid" aria-hidden="true" />
         <span className="case-contact-orbit case-contact-orbit-one" aria-hidden="true">LET&apos;S TALK</span>
         <span className="case-contact-orbit case-contact-orbit-two" aria-hidden="true">COLLABORATE</span>
